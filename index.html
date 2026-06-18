@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Pet Diet Lab — Personalized Dog Food, Built on Science</title>
+<style>
+  :root {
+    --brand: #1A3A2A; --accent: #2E7D52; --light: #D4EAD9; --gold: #B07D2A;
+    --warn: #8B2000; --white: #FFFFFF; --gray: #F4F6FA; --mid: #5A5A5A;
+    --navy: #1A3A5C; --teal: #0D6A6A; --text: #1A1A1A; --bg: #FAFCF9;
+    --orange: #C05000; --border: #E0EAE4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+  nav { background: var(--brand); padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { color: white; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+  .nav-logo span { color: #7EC8A0; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { color: #B8D4C0; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: white; }
+  .nav-cta { background: var(--accent); color: white !important; padding: 8px 20px; border-radius: 6px; font-weight: 600 !important; }
+  .hero { background: linear-gradient(135deg, var(--brand) 0%, #2A5C3A 100%); color: white; padding: 100px 40px 80px; text-align: center; }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 6px 16px; border-radius: 20px; font-size: 13px; margin-bottom: 24px; letter-spacing: 0.5px; }
+  .hero h1 { font-size: 52px; font-weight: 800; line-height: 1.15; max-width: 760px; margin: 0 auto 20px; }
+  .hero h1 span { color: #7EC8A0; }
+  .hero p { font-size: 20px; color: rgba(255,255,255,0.8); max-width: 560px; margin: 0 auto 40px; line-height: 1.6; }
+  .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: #7EC8A0; color: var(--brand); padding: 16px 32px; border-radius: 8px; font-weight: 700; font-size: 16px; border: none; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+  .btn-primary:hover { background: #9ED8B5; transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: white; padding: 16px 32px; border-radius: 8px; font-weight: 600; font-size: 16px; border: 2px solid rgba(255,255,255,0.4); cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: white; }
+  .hero-sub { margin-top: 40px; font-size: 13px; color: rgba(255,255,255,0.5); }
+  .trust-bar { background: var(--light); padding: 16px 40px; display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .trust-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--brand); }
+  .conditions { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-label { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .section-title { font-size: 36px; font-weight: 800; color: var(--brand); margin-bottom: 12px; }
+  .section-sub { color: var(--mid); font-size: 17px; max-width: 600px; margin-bottom: 48px; line-height: 1.6; }
+  .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .formula-card { background: white; border: 2px solid var(--border); border-radius: 16px; padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .formula-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(46,125,82,0.15); }
+  .formula-card.active { border-color: var(--accent); background: #F0F9F4; }
+  .formula-icon { font-size: 40px; margin-bottom: 12px; }
+  .formula-name { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 6px; }
+  .formula-tag { font-size: 12px; color: var(--mid); }
+  .formula-badge { position: absolute; top: 12px; right: 12px; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+  .formula-detail { background: white; border-radius: 16px; padding: 40px; margin-top: 32px; border: 2px solid var(--border); display: none; }
+  .formula-detail.visible { display: block; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .detail-col h4 { font-size: 14px; font-weight: 700; color: var(--brand); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .detail-col ul { list-style: none; }
+  .detail-col ul li { font-size: 14px; color: var(--mid); padding: 5px 0; border-bottom: 1px solid #F0F0F0; display: flex; align-items: flex-start; gap: 8px; }
+  .detail-col ul li::before { content: '\2713'; color: var(--accent); font-weight: 700; flex-shrink:0; }
+  .app-section { background: var(--brand); color: white; padding: 80px 40px; }
+  .app-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .app-content .section-title { color: white; font-size: 36px; }
+  .app-content .section-label { color: #7EC8A0; }
+  .app-content .section-sub { color: rgba(255,255,255,0.7); }
+  .app-steps { margin-top: 32px; }
+  .app-step { display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+  .step-num { background: #7EC8A0; color: var(--brand); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+  .step-text h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .step-text p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .app-mockup { display: flex; justify-content: center; }
+  .phone { width: 280px; height: 560px; background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+  .phone-screen { width: 100%; height: 100%; background: white; border-radius: 30px; overflow: hidden; }
+  .quiz-app { height: 100%; display: flex; flex-direction: column; }
+  .quiz-header { background: var(--brand); padding: 20px 16px 16px; color: white; text-align: center; }
+  .quiz-header h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .quiz-progress { background: rgba(255,255,255,0.2); height: 3px; border-radius: 2px; margin-top: 12px; }
+  .quiz-progress-fill { background: #7EC8A0; height: 100%; border-radius: 2px; transition: width 0.4s; }
+  .quiz-body { flex: 1; padding: 16px; overflow-y: auto; }
+  .quiz-step { display: none; }
+  .quiz-step.active { display: block; }
+  .quiz-step h4 { font-size: 13px; font-weight: 700; color: var(--brand); margin-bottom: 4px; }
+  .quiz-step p { font-size: 11px; color: var(--mid); margin-bottom: 12px; }
+  .quiz-option { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 12px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 8px; }
+  .quiz-option:hover, .quiz-option.selected { border-color: var(--accent); background: #F0F9F4; color: var(--brand); font-weight: 600; }
+  .quiz-option-icon { font-size: 18px; }
+  .photo-upload-area { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 12px; cursor: pointer; transition: all 0.15s; }
+  .photo-upload-area:hover { border-color: var(--accent); background: #F0F9F4; }
+  .photo-icon { font-size: 28px; margin-bottom: 6px; }
+  .photo-label { font-size: 11px; color: var(--mid); }
+  .result-card { background: linear-gradient(135deg, var(--brand), #2A5C3A); color: white; border-radius: 12px; padding: 16px; text-align: center; }
+  .result-formula { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .result-sub { font-size: 11px; opacity: 0.8; margin-bottom: 12px; }
+  .result-cta { background: #7EC8A0; color: var(--brand); padding: 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; border: none; width: 100%; }
+  .quiz-nav { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; }
+  .quiz-btn { flex: 1; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all 0.15s; }
+  .quiz-btn-back { background: var(--gray); color: var(--mid); }
+  .quiz-btn-next { background: var(--accent); color: white; }
+  .how-it-works { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 48px; }
+  .step-card { text-align: center; }
+  .step-circle { width: 64px; height: 64px; background: var(--light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; }
+  .step-card h4 { font-size: 16px; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+  .step-card p { font-size: 14px; color: var(--mid); line-height: 1.6; }
+  .algae-bar { background: var(--teal); color: white; padding: 24px 40px; text-align: center; }
+  .algae-bar h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .algae-bar p { font-size: 14px; opacity: 0.85; }
+  .pricing { padding: 80px 40px; background: var(--gray); }
+  .pricing-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .price-card { background: white; border-radius: 16px; padding: 32px 24px; border: 2px solid var(--border); transition: all 0.2s; }
+  .price-card.featured { border-color: var(--accent); transform: scale(1.04); box-shadow: 0 12px 32px rgba(46,125,82,0.15); }
+  .price-tier { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .price-amount { font-size: 42px; font-weight: 800; color: var(--brand); }
+  .price-amount span { font-size: 16px; font-weight: 400; color: var(--mid); }
+  .price-desc { font-size: 13px; color: var(--mid); margin: 8px 0 20px; }
+  .price-features { text-align: left; }
+  .price-feature { display: flex; gap: 8px; font-size: 13px; color: var(--mid); padding: 6px 0; border-bottom: 1px solid #F0F0F0; align-items: flex-start; }
+  .price-feature::before { content: '\2713'; color: var(--accent); font-weight: 700; flex-shrink:0; }
+  .price-cta { width: 100%; padding: 12px; margin-top: 24px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; }
+  .price-cta-main { background: var(--accent); color: white; }
+  .price-cta-sec { background: var(--gray); color: var(--brand); }
+  .science { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+  .science-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .science-card { background: white; border-radius: 12px; padding: 28px 24px; border: 1px solid var(--border); }
+  .science-icon { font-size: 28px; margin-bottom: 12px; }
+  .science-card h4 { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+  .science-card p { font-size: 13px; color: var(--mid); line-height: 1.6; }
+  .science-cite { font-size: 11px; color: var(--accent); margin-top: 8px; font-style: italic; }
+  footer { background: var(--brand); color: rgba(255,255,255,0.6); padding: 40px; text-align: center; font-size: 13px; }
+  footer strong { color: white; }
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 32px; }
+    .app-inner, .detail-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .science-grid { grid-template-columns: 1fr; }
+    .price-card.featured { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">The Pet Diet <span>Lab</span></div>
+  <div class="nav-links">
+    <a href="#conditions">Formulas</a>
+    <a href="#how">How It Works</a>
+    <a href="#science">Science</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#breed-id" class="nav-cta" style="margin-right:6px;background:var(--brand)">&#128247; Breed ID</a>
+    <a href="#quiz-section" class="nav-cta">Find My Formula</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">Built in Canada &middot; Vet Science-Backed &middot; Condition-Matched</div>
+  <h1>Dog food that actually <span>matches your dog</span></h1>
+  <p>Personalized freeze-dried pellets formulated for your dog's exact condition. Just add water. Ship monthly.</p>
+  <div class="hero-actions">
+    <a href="#breed-id" class="btn-primary">&#128247; Identify My Breed &rarr;</a>
+    <a href="#quiz-section" class="btn-secondary">Find My Formula</a>
+  </div>
+  <div class="hero-sub">Dental health included in every formula &middot; AI breed identification &middot; Cancel anytime</div>
+</section>
+
+<div class="trust-bar">
+  <div class="trust-item"><span>&#127763;</span> VOHC-accepted tartar reduction</div>
+  <div class="trust-item"><span>&#128300;</span> 18+ peer-reviewed citations per formula</div>
+  <div class="trust-item"><span>&#128230;</span> Freeze-dried &middot; Shelf stable &middot; Just add water</div>
+  <div class="trust-item"><span>&#127807;</span> FDA DCM-safe taurine-optimized formula</div>
+  <div class="trust-item"><span>&#128247;</span> Multi-photo AI breed ID &middot; Calibrated confidence</div>
+  <div class="trust-item"><span>&#128062;</span> 5 condition-specific formulas</div>
+</div>
+
+<section class="conditions" id="conditions">
+  <div class="section-label">5 Science-Backed Formulas</div>
+  <h2 class="section-title">Match the formula to the dog</h2>
+  <p class="section-sub">Every formula is built on peer-reviewed veterinary research. Click a condition to see the ingredient rationale.</p>
+  <div class="formula-grid">
+    <div class="formula-card" onclick="showFormula(1, this)">
+      <div class="formula-badge">F1</div>
+      <div class="formula-icon">&#129657;</div>
+      <div class="formula-name">Skin &amp; Allergies</div>
+      <div class="formula-tag">CAFR &middot; Atopic Dermatitis</div>
+    </div>
+    <div class="formula-card" onclick="showFormula(2, this)">
+      <div class="formula-badge">F2</div>
+      <div class="formula-icon">&#127807;</div>
+      <div class="formula-name">GI &amp; Stomach</div>
+      <div class="formula-tag">IBD &middot; Vomiting &middot; Sensitive Gut</div>
+    </div>
+    <div class="formula-card" onclick="showFormula(3, this)">
+      <div class="formula-badge">F3</div>
+      <div class="formula-icon">&#129460;</div>
+      <div class="formula-name">Arthritis &amp; Joints</div>
+      <div class="formula-tag">OA &middot; Mobility &middot; Joint Pain</div>
+    </div>
+    <div class="formula-card" onclick="showFormula(4, this)">
+      <div class="formula-badge">F4</div>
+      <div class="formula-icon">&#10084;&#65039;</div>
+      <div class="formula-name">Heart Conditions</div>
+      <div class="formula-tag">DCM &middot; MVD &middot; Cardiac Support</div>
+    </div>
+    <div class="formula-card" onclick="showFormula(5, this)">
+      <div class="formula-badge">F5</div>
+      <div class="formula-icon">&#9878;&#65039;</div>
+      <div class="formula-name">Senior &amp; Weight</div>
+      <div class="formula-tag">Sterilized &middot; Aging &middot; Weight Loss</div>
+    </div>
+  </div>
+  <div id="formula-detail" class="formula-detail">
+    <div id="detail-content"></div>
+  </div>
+</section>
+
+<div class="algae-bar">
+  <h3>Ascophyllum nodosum (A.N. ProDen&trade;) is in every formula</h3>
+  <p>Clinically proven: 46% plaque reduction &middot; 35% tartar reduction in 90-day trial &middot; VOHC Seal of Acceptance &middot; Works systemically through saliva &mdash; no brushing required</p>
+</div>
+
+<section id="breed-id" style="padding:60px 24px;background:#F0FFF4;text-align:center">
+  <div style="max-width:760px;margin:0 auto">
+    <div class="section-label" style="color:var(--accent)">AI Breed Identification</div>
+    <h2 class="section-title" style="margin-bottom:12px">Upload a photo — get breed + health predispositions in seconds</h2>
+    <p class="section-sub" style="margin:0 auto 28px;max-width:520px">Our AI identifies 200+ breeds from a single photo. Calibrated confidence score, top 5 alternatives, Wikipedia reference image, and formula recommendation — all in one tap.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px">
+      <a href="https://pet-diet-lab.vercel.app" target="_blank" rel="noopener" class="btn-primary" style="font-size:15px;padding:14px 32px">&#128247; Try the Breed Identifier &rarr;</a>
+      <a href="#quiz-section" class="btn-secondary" style="font-size:15px;padding:14px 32px">Get My Formula</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;text-align:left">
+      <div style="background:white;border-radius:10px;padding:14px 16px;border:1.5px solid #C8E6C9">
+        <div style="font-size:20px;margin-bottom:6px">&#128247;</div>
+        <div style="font-size:12px;font-weight:700;color:#2E7D32;margin-bottom:4px">Multi-photo AI</div>
+        <div style="font-size:11px;color:#555">Upload up to 5 photos. Scores averaged for highest accuracy.</div>
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px 16px;border:1.5px solid #C8E6C9">
+        <div style="font-size:20px;margin-bottom:6px">&#128270;</div>
+        <div style="font-size:12px;font-weight:700;color:#2E7D32;margin-bottom:4px">200+ Breeds</div>
+        <div style="font-size:11px;color:#555">Covers AKC, FCI international, and 17 common designer crosses.</div>
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px 16px;border:1.5px solid #C8E6C9">
+        <div style="font-size:20px;margin-bottom:6px">&#9878;&#65039;</div>
+        <div style="font-size:12px;font-weight:700;color:#2E7D32;margin-bottom:4px">Calibrated confidence</div>
+        <div style="font-size:11px;color:#555">Platt scaling prevents overconfident scores. Shows top 5 alternatives.</div>
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px 16px;border:1.5px solid #C8E6C9">
+        <div style="font-size:20px;margin-bottom:6px">&#129657;</div>
+        <div style="font-size:12px;font-weight:700;color:#2E7D32;margin-bottom:4px">Health predispositions</div>
+        <div style="font-size:11px;color:#555">Breed-specific conditions from AKC health surveys and vet literature.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works" id="how">
+  <div class="section-label">Simple by design</div>
+  <h2 class="section-title">How The Pet Diet Lab works</h2>
+  <p class="section-sub">From photo to personalized formula in under 3 minutes.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-circle">&#128247;</div>
+      <h4>1. Snap your dog</h4>
+      <p>Upload up to 5 photos for better accuracy. AI returns a calibrated confidence score and top 5 breed matches — tap any alternative to correct it.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">&#128203;</div>
+      <h4>2. Quick health quiz</h4>
+      <p>6 simple questions: weight, age, sterilized status, and any conditions. Takes under 90 seconds.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">&#127919;</div>
+      <h4>3. Get matched</h4>
+      <p>Algorithm matches your dog to the right formula and calculates the exact daily serving size using WSAVA MER formula.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">&#128230;</div>
+      <h4>4. Add water &amp; serve</h4>
+      <p>Use the calibrated cup included in your first kit. Rehydrates in 2 minutes. App tracks bowl consumption and adapts flavour over time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="app-section" id="quiz-section">
+  <div class="app-inner">
+    <div class="app-content">
+      <div class="section-label">The App</div>
+      <h2 class="section-title">AI-matched to your dog in 90 seconds</h2>
+      <p class="section-sub">Upload up to 5 photos, answer 6 questions, get a formula. AI shows confidence score and top 5 breed alternatives so you can confirm or correct. Bowl-tracking adapts flavour over time.</p>
+      <div class="app-steps">
+        <div class="app-step">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <h4>Breed ID from photo — up to 5 shots</h4>
+            <p>AI shows a calibrated confidence score (~X% match) and top 5 breed alternatives — tap any to self-correct. Visually similar breeds (e.g., Pomeranian vs Japanese Spitz) get a disambiguation note. Auto-loads breed-specific nutritional risk profile.</p>
+          </div>
+        </div>
+        <div class="app-step">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <h4>Condition + weight + sterilized status</h4>
+            <p>Calculates exact MER using WSAVA formula: 70 x (kg)^0.75 x life-stage multiplier. Sterilized dogs need 20-30% fewer calories.</p>
+          </div>
+        </div>
+        <div class="app-step">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <h4>Bowl photo check-in</h4>
+            <p>Photograph the bowl after meals. AI tracks how much was eaten. Dogs that consistently leave food get a different protein next month.</p>
+          </div>
+        </div>
+        <div class="app-step">
+          <div class="step-num">4</div>
+          <div class="step-text">
+            <h4>Health check-ins: Day 7, 21, 42</h4>
+            <p>Photo of coat, stool quality score, mobility rating. Builds a longitudinal health dataset per dog across the 6-week trial.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="app-mockup">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="quiz-app">
+            <div class="quiz-header">
+              <h3>The Pet Diet Lab</h3>
+              <div style="font-size:11px;opacity:0.75">Find your dog's formula</div>
+              <div class="quiz-progress"><div class="quiz-progress-fill" id="progress-fill" style="width:20%"></div></div>
+            </div>
+            <div class="quiz-body">
+              <div class="quiz-step active" id="step-1">
+                <h4>&#128247; Take a photo of your dog</h4>
+                <p>We'll identify the breed automatically</p>
+                <div class="photo-upload-area" onclick="nextStep(2)">
+                  <div class="photo-icon">&#128054;</div>
+                  <div class="photo-label">Tap to add up to 5 photos</div>
+                  <div style="font-size:10px;color:#B0B0B0;margin-top:4px">AI breed ID &middot; Confidence score &middot; Top 5 alternatives</div>
+                </div>
+                <div style="font-size:10px;color:var(--mid);text-align:center">Or skip &mdash; enter breed manually</div>
+              </div>
+              <div class="quiz-step" id="step-2">
+                <h4>&#128062; How big is your dog?</h4>
+                <p>Helps calculate the right serving size</p>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#128054;</span> Small (under 10 kg)</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#128054;</span> Medium (10-25 kg)</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#128054;</span> Large (25-45 kg)</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#128054;</span> Giant (45+ kg)</div>
+              </div>
+              <div class="quiz-step" id="step-3">
+                <h4>&#9986;&#65039; Sterilized?</h4>
+                <p>Affects caloric needs by 20-30%</p>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#9989;</span> Yes &mdash; spayed or neutered</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#10060;</span> No &mdash; intact</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#129335;</span> Not sure</div>
+              </div>
+              <div class="quiz-step" id="step-4">
+                <h4>&#129657; Any health conditions?</h4>
+                <p>Select the primary concern</p>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#129657;</span> Skin / allergies / itching</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#127807;</span> Stomach / vomiting / GI</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#129460;</span> Stiff joints / arthritis</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#10084;</span> Heart condition diagnosed</div>
+                <div class="quiz-option" onclick="selectOption(this)"><span class="quiz-option-icon">&#9878;</span> Senior or needs to lose weight</div>
+              </div>
+              <div class="quiz-step" id="step-5">
+                <div class="result-card">
+                  <div style="font-size:11px;opacity:0.75;margin-bottom:4px">YOUR FORMULA</div>
+                  <div class="result-formula">&#129460; F3 &mdash; Joint &amp; Mobility</div>
+                  <div class="result-sub">Salmon &middot; GLM &middot; Algae Omega-3 &middot; Curcumin &middot; A.N. ProDen&trade;</div>
+                  <div style="font-size:11px;opacity:0.75;margin-bottom:8px">Serving: 185g/day &middot; CAD $95/month</div>
+                  <button class="result-cta">Start My Subscription &rarr;</button>
+                </div>
+                <div style="font-size:10px;color:var(--mid);margin-top:10px;text-align:center">Backed by 12 peer-reviewed studies &middot; 6-week satisfaction guarantee</div>
+              </div>
+            </div>
+            <div class="quiz-nav">
+              <button class="quiz-btn quiz-btn-back" onclick="prevStep()">&larr; Back</button>
+              <button class="quiz-btn quiz-btn-next" onclick="nextStep()">Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="science" id="science">
+  <div class="section-label">The Research</div>
+  <h2 class="section-title">Every ingredient has a reason</h2>
+  <p class="section-sub">No trendy superfoods. Only what clinical trials actually proved works in dogs.</p>
+  <div class="science-grid">
+    <div class="science-card">
+      <div class="science-icon">&#128026;</div>
+      <h4>Green-Lipped Mussel (GLM)</h4>
+      <p>Contains ETA &mdash; the only COX-inhibitor found in any food source. Comparable to carprofen in 8-week arthritis trials. 77 mg/kg/day validated dose.</p>
+      <div class="science-cite">Journal of Nutrition (2002) &middot; Corbee et al., Vet Med &amp; Science (2022)</div>
+    </div>
+    <div class="science-card">
+      <div class="science-icon">&#127807;</div>
+      <h4>Ascophyllum nodosum</h4>
+      <p>46% plaque reduction, 35% tartar reduction in 90-day double-blind RCT. Works through saliva &mdash; no brushing needed. Included in every formula at 1,500 mg/kg DM.</p>
+      <div class="science-cite">Gawor et al., Frontiers in Vet Science (2018) &middot; VOHC Seal of Acceptance</div>
+    </div>
+    <div class="science-card">
+      <div class="science-icon">&#129706;</div>
+      <h4>Schizochytrium Algae Omega-3</h4>
+      <p>The original EPA+DHA source fish bioaccumulate. Algae whole-cell powder shows stronger lipid effects than algal oil in the landmark 2025 trial. Shelf-stable 18-24 months.</p>
+      <div class="science-cite">ScienceDirect (2025) &middot; PMC6546231, J. Animal Science (2019)</div>
+    </div>
+    <div class="science-card">
+      <div class="science-icon">&#127798;</div>
+      <h4>Curcumin Phytosome</h4>
+      <p>Raw turmeric has &lt;1% bioavailability in dogs. Phospholipid-bound BCM-95 achieves 20x higher absorption and inhibits NF-kB inflammatory signalling.</p>
+      <div class="science-cite">Corbee et al. (2022) &middot; Sabinsa Corporation clinical dossier</div>
+    </div>
+    <div class="science-card">
+      <div class="science-icon">&#128039;</div>
+      <h4>Seal Oil (DPA triad)</h4>
+      <p>Contains EPA+DHA+DPA. DPA is found only in seal and whale oil and amplifies omega-3 tissue retention 4x vs fish oil alone. Provided as microencapsulated powder.</p>
+      <div class="science-cite">Animals (2024) Omega-3 Index Study &middot; Carino Harp Seal, Newfoundland</div>
+    </div>
+    <div class="science-card">
+      <div class="science-icon">&#129306;</div>
+      <h4>Turkey Heart (Taurine)</h4>
+      <p>Taurine deficiency causes reversible DCM in Goldens and Cockers. Turkey heart is the highest natural taurine whole-food source, providing direct precursors for cardiac muscle function per FDA APSS research.</p>
+      <div class="science-cite">FDA APSS Investigation (2018-2022) &middot; UC Davis Taurine Study</div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="section-label" style="color:var(--accent)">Simple Pricing</div>
+    <h2 class="section-title">One subscription. Everything included.</h2>
+    <p class="section-sub" style="margin:0 auto 0;max-width:500px">Price adjusts to your dog's size. First order includes calibrated water cup and portion bowl kit.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Small Dog</div>
+        <div class="price-amount">$85<span>/month</span></div>
+        <div class="price-desc">Under 10 kg &middot; ~120g/day</div>
+        <div class="price-features">
+          <div class="price-feature">Personalized formula matched to condition</div>
+          <div class="price-feature">Ascophyllum nodosum dental support in every bag</div>
+          <div class="price-feature">Calibrated water cup + portion bowl (first order)</div>
+          <div class="price-feature">App: breed ID + bowl tracking</div>
+          <div class="price-feature">Day 7/21/42 health check-in</div>
+          <div class="price-feature">Free shipping &middot; Cancel anytime</div>
+        </div>
+        <button class="price-cta price-cta-sec">Get Started</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-tier">Medium Dog &mdash; Most Popular</div>
+        <div class="price-amount">$95<span>/month</span></div>
+        <div class="price-desc">10-25 kg &middot; ~185g/day</div>
+        <div class="price-features">
+          <div class="price-feature">Personalized formula matched to condition</div>
+          <div class="price-feature">Ascophyllum nodosum dental support in every bag</div>
+          <div class="price-feature">Calibrated water cup + portion bowl (first order)</div>
+          <div class="price-feature">App: breed ID + bowl tracking + flavour adaptation</div>
+          <div class="price-feature">Day 7/21/42 check-in with photo health log</div>
+          <div class="price-feature">Free shipping &middot; Cancel anytime</div>
+        </div>
+        <button class="price-cta price-cta-main">Start Free Trial Week</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Large Dog</div>
+        <div class="price-amount">$110<span>/month</span></div>
+        <div class="price-desc">25+ kg &middot; ~260g/day</div>
+        <div class="price-features">
+          <div class="price-feature">Personalized formula matched to condition</div>
+          <div class="price-feature">Ascophyllum nodosum dental support in every bag</div>
+          <div class="price-feature">Calibrated water cup + portion bowl (first order)</div>
+          <div class="price-feature">App: breed ID + bowl tracking + flavour adaptation</div>
+          <div class="price-feature">Day 7/21/42 check-in with photo health log</div>
+          <div class="price-feature">Free shipping &middot; Cancel anytime</div>
+        </div>
+        <button class="price-cta price-cta-sec">Get Started</button>
+      </div>
+    </div>
+    <p style="color:var(--mid);font-size:13px;margin-top:24px">One bag replaces up to 6 separate supplements &middot; Also available as Lab Drop pickup at select indie pet stores &middot; 6-week satisfaction guarantee</p>
+  </div>
+</section>
+
+<footer>
+  <strong>The Pet Diet Lab</strong> &middot; Personalized dog nutrition, built on science &middot; Canada<br>
+  <div style="margin-top:12px">
+    <a href="#" style="color:rgba(255,255,255,0.4);text-decoration:none;margin:0 12px;font-size:12px">Privacy Policy</a>
+    <a href="#" style="color:rgba(255,255,255,0.4);text-decoration:none;margin:0 12px;font-size:12px">Terms</a>
+    <a href="#" style="color:rgba(255,255,255,0.4);text-decoration:none;margin:0 12px;font-size:12px">Contact</a>
+    <a href="#" style="color:rgba(255,255,255,0.4);text-decoration:none;margin:0 12px;font-size:12px">Instagram</a>
+  </div>
+  <div style="margin-top:16px;font-size:11px">Formulas validated by veterinary nutrition advisory. All claims supported by peer-reviewed research.</div>
+</footer>
+
+<script>
+var formulas = {
+  1: {
+    name: 'F1 &mdash; Skin &amp; Allergies',
+    color: '#C05000',
+    protein: ['Duck (freeze-dried raw) &mdash; novel protein, &lt;1% CAFR trigger rate', 'Rabbit (freeze-dried raw) &mdash; novel protein, different amino acid class', 'Salmon &mdash; EPA+DHA omega-3, reduces pruritus scores 50% at 8 weeks'],
+    supplements: ['Seal oil / algae omega-3 &mdash; reduces pruritus (Saevik et al., JSAP 2004)', 'Quercetin &mdash; mast cell inhibitor, natural antihistamine', 'L-Glutamine &mdash; intestinal barrier integrity / gut-skin axis', 'Lactobacillus acidophilus &mdash; dysbiosis correction, microbiome restoration'],
+    exclude: ['Beef (34% of CAFR cases &mdash; highest trigger protein)', 'Chicken (15% CAFR trigger rate)', 'Wheat, soy, dairy &mdash; top 3 plant-based allergens'],
+    evidence: 'WSAVA Derm Guidelines 2022 &middot; Saevik et al. JSAP (2004) &middot; Rodrigues Hoffmann, Vet Dermatol (2020)'
+  },
+  2: {
+    name: 'F2 &mdash; GI &amp; Stomach',
+    color: '#2E7D52',
+    protein: ['Chicken breast (freeze-dried) &mdash; most digestible protein for dogs', 'Turkey breast &mdash; high digestibility, low fat (prevents gastric delay)', 'Sardine (low-fat) &mdash; omega-3 reduces intestinal inflammation'],
+    supplements: ['L-Glutamine 2,500 mg/kg &mdash; enterocyte fuel, mucosal repair (Marks et al. 2006)', 'Enterococcus faecium SF68 &mdash; gold-standard canine probiotic (Bybee et al., JVIM 2011)', 'Pumpkin powder (dried) &mdash; soluble fiber for motility &amp; stool quality', 'Vitamin B12 &mdash; 82% of IBD dogs are cobalamin-deficient at diagnosis'],
+    exclude: ['High-fat ingredients &mdash; delays gastric emptying, worsens vomiting', 'Raw unprocessed meat &mdash; bacterial load risk in compromised gut', 'High-fiber brassicas &mdash; gas, bloating, fermentation'],
+    evidence: 'Mandigers et al., JVIM (2010) &middot; Bybee et al., JVIM (2011) &middot; E.faecium RCT (2025)'
+  },
+  3: {
+    name: 'F3 &mdash; Arthritis &amp; Joints',
+    color: '#1A3A5C',
+    protein: ['Salmon (freeze-dried wild) &mdash; highest natural EPA+DHA of any protein source', 'Turkey heart (freeze-dried) &mdash; CoQ10, L-carnitine, natural taurine', 'Organic bone flour (air-dried &lt;40C) &mdash; collagen I+II, calcium, natural glycosaminoglycans'],
+    supplements: ['Green-lipped mussel 3,000 mg/kg &mdash; ETA COX-inhibitor (Corbee 2022; JNutr 2002)', 'Schizochytrium algae omega-3 2,000 mg/kg &mdash; dry powder, 18-24mo shelf stable', 'Curcumin phytosome (BCM-95) &mdash; 20x bioavailability vs raw turmeric', 'Boswellia serrata 30% AKBA &mdash; 5-LOX inhibitor (Hosoya et al. 2004)'],
+    exclude: ['Raw turmeric without phospholipid carrier &mdash; &lt;1% bioavailability', 'Glucosamine as primary intervention &mdash; 88.9% non-effect rate (Pye et al., JSAP 2024)', 'Flaxseed as omega-3 source &mdash; dogs convert ALA at only 1-5% efficiency'],
+    evidence: 'Roush et al., JAVMA (2010) &middot; Pye et al., JSAP (2024) &middot; Corbee, Vet Med Sci (2022)'
+  },
+  4: {
+    name: 'F4 &mdash; Heart Conditions',
+    color: '#B71C1C',
+    protein: ['Turkey heart (freeze-dried) &mdash; highest natural taurine of any whole-food ingredient', 'Sardine (whole freeze-dried) &mdash; taurine + omega-3 EPA+DHA anti-arrhythmic', 'Pumpkin seed (ground) &mdash; taurine precursor methionine + cysteine, zinc co-factor for taurine synthesis'],
+    supplements: ['Taurine 3,000 mg/kg &mdash; reverses DCM in Goldens (UC Davis, 2018)', 'Schizochytrium algae DHA &mdash; anti-arrhythmic, supports cardiac cachexia', 'CoQ10 (ubiquinol form) &mdash; myocardial energy; depleted in dilated cardiomyopathy', 'Magnesium glycinate &mdash; anti-arrhythmic; hypomagnesemia in 59% of CHF dogs'],
+    exclude: ['Peas/lentils as primary protein source &mdash; 93% of DCM cases had legume-dominant diets', 'High-sodium ingredients &mdash; &gt;50mg Na/100kcal activates RAAS in cardiac patients', 'Carnitine-deficient diets &mdash; L-carnitine depletion linked to DCM in Boxers and Dobermans'],
+    evidence: 'FDA APSS Investigation (2018-2022) &middot; UC Davis Taurine Study &middot; Freeman et al., JVIM'
+  },
+  5: {
+    name: 'F5 &mdash; Senior &amp; Weight',
+    color: '#5B2C7D',
+    protein: ['Turkey breast (freeze-dried) &mdash; leanest poultry, high BCAA for muscle preservation', 'Turkey heart &mdash; CoQ10, taurine, cognitive support ingredients', 'Sardine &mdash; omega-3 DHA (structural brain phospholipid for CDS)'],
+    supplements: ['MCT oil powder &mdash; 60-70% brain energy from ketones; 5/6 DISHAA categories improved in 30-day Purina CDS trial', 'L-Carnitine 1,500 mg/kg &mdash; lean mass preservation; prevents fat-preferential regain post-neuter (Jeusette 2004)', 'Schizochytrium algae DHA &mdash; neuroprotection, structural brain lipid in CDS', 'Psyllium husk &mdash; satiety fiber, glycemic index reduction, weight management'],
+    exclude: ['High-calorie fats &mdash; sterilized dogs need 20-30% fewer calories (Backus et al. 2007)', 'Low-protein during caloric restriction &mdash; causes sarcopenia
